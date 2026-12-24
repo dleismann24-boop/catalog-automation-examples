@@ -88,7 +88,7 @@
         200
       ],
       "parameters": {
-        "jsCode": "const report=$input.first().json;\nconst counts=[report.critical,report.review,report.advisory,report.clean];\nif(!counts.every(x=>Number.isSafeInteger(x)&&x>=0)||counts.reduce((a,b)=>a+b,0)!==report.inputRows||!report.inputRows)throw Error('Unexpected quality report');\nconst route=report.critical||report.review?'REVIEW_ROWS':report.advisory?'CHECK_ADVICE':'CHECK_NEXT_STEP';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,next:'Inspect status and findings in the default dataset. Do not import automatically.'}}];"
+        "jsCode": "const report=$input.first().json;\nconst count=n=>Number.isSafeInteger(n)&&n>=0;\nconst fail=()=>{throw Error('Inconsistent Apify OUTPUT. Stop and inspect the original run.');};\nconst {critical,review,advisory,clean,inputRows,conflictingGroups,duplicateGroups,issues}=report;\nif (![critical,review,advisory,clean,inputRows,conflictingGroups,duplicateGroups].every(count) ||\n    !inputRows || inputRows>250000 || critical+review+advisory+clean!==inputRows ||\n    conflictingGroups>duplicateGroups || duplicateGroups*2>critical ||\n    !issues || typeof issues!=='object' || Array.isArray(issues) ||\n    !Object.values(issues).every(n=>count(n)&&n>0&&n<=inputRows-clean) ||\n    Object.values(issues).reduce((a,b)=>a+b,0)<inputRows-clean ||\n    (issues.CONFLICTING_SKU??0)<2*conflictingGroups ||\n    (issues.DUPLICATE_SKU??0)<2*(duplicateGroups-conflictingGroups)) fail();\nconst route=critical||review?'REVIEW_ROWS':advisory?'CHECK_ADVICE':'CHECK_NEXT_STEP';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,\n  next:\"Inspect status and findings in the default dataset. Check all configured rules before import.\"}}];"
       }
     },
     {
@@ -102,7 +102,7 @@
       ],
       "parameters": {
         "width": 890,
-        "height": 210,
+        "height": 250,
         "content": "## Audit catalog attributes by category\nAssign your Apify Header Auth credential to both HTTP nodes. Manual trigger only. Paid sample: 3 rows, $0.00150. Run cap $0.01.\n\n[View the Actor and current pricing](https://apify.com/bringing-calm/product-data-quality-auditor)"
       }
     }

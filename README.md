@@ -15,6 +15,19 @@ Try up to 100 lines per list. These small checks stay in your browser. Each paid
 
 [Anleitung auf Deutsch](DE.md) · [Report a reproducible problem](https://github.com/dleismann24-boop/catalog-automation-examples/issues/new)
 
+## Choose the right check and batch size
+
+At the listed rates, the $0.01 limit per execution covers these maximum row counts before rounding. Confirm current prices before replacing the samples. The templates read the OUTPUT summary only. Follow the run link to inspect the detailed evidence.
+
+| Question | Rows covered by $0.01 | Where to look |
+| --- | ---: | --- |
+| Did a size disappear despite an unchanged row count? | 20 previous rows | MISSING and CATEGORIES |
+| Do two suppliers disagree on price? | 166 rows across both lists | CONFLICTS and the clean dataset |
+| Which old product URLs can move? | 50 old rows | DRAFT and the per-row audit |
+| Which required values are missing in one file? | 20 input rows | Status and findings in the default dataset |
+
+For a strict replacement check, keep maxMissingPercent at **0**. The Actor default allows exactly 20% missing keys. Losing a tracked category or receiving an empty replacement always triggers review. Keep complete snapshots together. Splitting a catalog to fit the sample budget can hide missing products or URL collisions.
+
 ## Run one example
 
 1. Open a workflow file above, download the raw JSON, then use **Import from File** in a new n8n workflow. Review the nodes before executing. All examples are inactive and use manual triggers.
