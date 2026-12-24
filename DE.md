@@ -18,6 +18,12 @@ Die Kurztests verarbeiten bis zu 100 Zeilen je Liste lokal im Browser. Die n8n-V
 - **Der alte Link gehört jetzt einem anderen Produkt.** Im [Beispiel für belegte URLs](samples/occupied-product-url.json) nutzt Artikel 004 den alten Pfad von 001. Nur 002 kommt in den Entwurf. Für 003 fehlt ein Ziel. Ersetze zum Nachstellen die gesamte JSON-Eingabe von [SEO Redirect Recovery](https://apify.com/bringing-calm/seo-redirect-recovery) durch dieses Beispiel. Drei alte Zeilen kosten vor Rundung 0,00060 USD. Prüfe die Seiten im Shop anschließend separat.
 - **Ein Merkmal fehlt.** Im [Apify-Beispiel mit fünf Zeilen](https://apify.com/bringing-calm/product-data-quality-auditor/examples/find-duplicate-skus-and-missing-product-attributes) fehlt einem Hemd die Größe. Für einen Hut gibt es noch keine Prüfregel. Entscheide zuerst, welche Merkmale dort Pflicht sind. Der Beispiellauf kostet vor Rundung 0,00250 USD.
 
+## Wie groß darf der Test mit 0,01 USD sein?
+
+Bei den angegebenen Preisen reicht das Limit je Lauf rechnerisch für 20 bisherige Zeilen beim Variantencheck, 166 Zeilen aus beiden Preislisten zusammen, 50 alte URLs oder 20 Zeilen beim Merkmalscheck. Die Vorlagen lesen nur die Zusammenfassung OUTPUT. Über den Link zum Lauf findest du die Detailberichte. Teile einen vollständigen Katalog für den Test nicht willkürlich auf. Sonst können verschwundene Varianten oder doppelt belegte URLs unentdeckt bleiben.
+
+Die Vorlage für Größen verwendet maxMissingPercent **0** und meldet jede fehlende Variante. Beim Standardwert 20 darf eine von fünf Varianten fehlen. Verschwindet eine überwachte Kategorie vollständig oder ist die neue Liste leer, muss der Import immer geprüft werden.
+
 ## Erste Ausführung
 
 1. Eine Vorlage als JSON-Datei herunterladen. In einem neuen n8n-Workflow „Import from File“ wählen und die Knoten prüfen.

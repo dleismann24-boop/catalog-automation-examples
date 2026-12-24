@@ -88,7 +88,7 @@
         200
       ],
       "parameters": {
-        "jsCode": "const report=$input.first().json;\nif(!Number.isInteger(report.conflictKeys)||report.conflictKeys<0||!Number.isInteger(report.cleanKeys))throw Error('Unexpected merge report');\nconst route=report.conflictKeys===0?'CHECK_CLEAN_EXPORT':'REVIEW_CONFLICTS';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,next:\"Use the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing.\"}}];"
+        "jsCode": "const report=$input.first().json;\nconst count=n=>Number.isSafeInteger(n)&&n>=0;\nconst fail=()=>{throw Error('Inconsistent Apify OUTPUT. Stop and inspect the original run.');};\nconst {inputRows,distinctKeys,cleanKeys,conflictKeys,conflictVariants,duplicateRows}=report;\nif (![inputRows,distinctKeys,cleanKeys,conflictKeys,conflictVariants,duplicateRows].every(count) ||\n    inputRows<2 || inputRows>100000 || !distinctKeys || distinctKeys!==cleanKeys+conflictKeys ||\n    conflictVariants<2*conflictKeys || (!conflictKeys && conflictVariants) ||\n    inputRows!==cleanKeys+conflictVariants+duplicateRows) fail();\nconst route=conflictKeys?'REVIEW_CONFLICTS':'CHECK_CLEAN_EXPORT';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,\n  next:\"Review CONFLICTS before using the clean export. Disputed SKUs are absent from that export.\"}}];"
       }
     },
     {
@@ -102,8 +102,8 @@
       ],
       "parameters": {
         "width": 890,
-        "height": 210,
-        "content": "## Compare supplier prices by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 5 rows · $0.00030. Limit $0.01. No automatic retries.\n\nUse the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing. [View Actor and pricing](https://apify.com/bringing-calm/autonomous-software-factory)"
+        "height": 250,
+        "content": "## Compare supplier prices by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 5 rows · $0.00030. Limit $0.01. At these rates the cap covers up to 166 rows across both lists. No automatic retries. Only the summary is fetched.\n\nUse the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing. [View Actor and pricing](https://apify.com/bringing-calm/autonomous-software-factory)"
       }
     }
   ],
