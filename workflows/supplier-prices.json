@@ -41,7 +41,7 @@
           "timeout": 85000
         },
         "method": "POST",
-        "url": "https://api.apify.com/v2/actors/picked_airbag~autonomous-software-factory/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "url": "https://api.apify.com/v2/actors/rOziw7T0tfqSzu7sm/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ $json }}"
@@ -103,7 +103,7 @@
       "parameters": {
         "width": 890,
         "height": 210,
-        "content": "## Compare supplier prices by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 5 rows · $0.00030. Limit $0.01. No automatic retries.\n\nUse the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing. [View Actor and pricing](https://apify.com/picked_airbag/autonomous-software-factory)"
+        "content": "## Compare supplier prices by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 5 rows · $0.00030. Limit $0.01. No automatic retries.\n\nUse the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing. [View Actor and pricing](https://apify.com/bringing-calm/autonomous-software-factory)"
       }
     }
   ],

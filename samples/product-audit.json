@@ -1,0 +1,47 @@
+{
+  "required": [
+    "title"
+  ],
+  "positive": [
+    "price"
+  ],
+  "profiles": [
+    {
+      "category": "box",
+      "identity": [
+        "length",
+        "width"
+      ]
+    },
+    {
+      "category": "bottle",
+      "filters": [
+        "capacity"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "sku": "BX-1",
+      "title": "Oak box",
+      "category": "box",
+      "length": 7,
+      "width": 4,
+      "price": 12
+    },
+    {
+      "sku": "FL-1",
+      "title": "Flask",
+      "category": "bottle",
+      "price": 9
+    },
+    {
+      "sku": "BX-2",
+      "title": "Birch box",
+      "category": "box",
+      "length": 5,
+      "width": 5,
+      "price": 0
+    }
+  ]
+}

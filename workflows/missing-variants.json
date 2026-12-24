@@ -41,7 +41,7 @@
           "timeout": 85000
         },
         "method": "POST",
-        "url": "https://api.apify.com/v2/actors/picked_airbag~catalog-import-guard/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "url": "https://api.apify.com/v2/actors/pfKjUP559AIP1f3gY/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ $json }}"
@@ -103,7 +103,7 @@
       "parameters": {
         "width": 890,
         "height": 210,
-        "content": "## Detect a missing size in a replacement feed\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 3 old rows · $0.00150. Limit $0.01. No automatic retries.\n\nCheck MISSING and CATEGORIES in the key-value store. Keep the last good feed until verified. [View Actor and pricing](https://apify.com/picked_airbag/catalog-import-guard)"
+        "content": "## Detect a missing size in a replacement feed\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 3 old rows · $0.00150. Limit $0.01. No automatic retries.\n\nCheck MISSING and CATEGORIES in the key-value store. Keep the last good feed until verified. [View Actor and pricing](https://apify.com/bringing-calm/catalog-import-guard)"
       }
     }
   ],

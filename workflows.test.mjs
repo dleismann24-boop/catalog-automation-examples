@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const load=p=>JSON.parse(readFileSync(p+'.json'));
 const cases=[
+ ['product-audit',{critical:1,review:1,clean:1,advisory:0,inputRows:3},'REVIEW_ROWS'],
  ['supplier-prices',{cleanKeys:2,conflictKeys:1},'REVIEW_CONFLICTS'],
  ['missing-variants',{allowImport:false,decision:'REVIEW'},'HOLD_FEED'],
  ['redirect-map',{candidates:1,review:1},'REVIEW_DRAFT']
@@ -10,6 +11,7 @@ const cases=[
 for(const [name,report,route] of cases)test(name,()=>{
  const w=load('workflows/'+name);
  assert.equal(w.active,false);
+ assert.match(w.nodes[2].parameters.url,/actors\/[a-zA-Z0-9]{17}\/runs/);
  const [start,source,post,gate,get,decision]=w.nodes;
  assert.match(start.type,/manualTrigger$/);
  for(const [i,node] of w.nodes.slice(0,5).entries()) assert.equal(w.connections[node.name].main[0][0].node,w.nodes[i+1].name);

@@ -41,7 +41,7 @@
           "timeout": 85000
         },
         "method": "POST",
-        "url": "https://api.apify.com/v2/actors/picked_airbag~seo-redirect-recovery/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "url": "https://api.apify.com/v2/actors/eDt2m3qJaGGgnhCSD/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ $json }}"
@@ -103,7 +103,7 @@
       "parameters": {
         "width": 890,
         "height": 210,
-        "content": "## Plan a store migration by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 2 old rows · $0.00040. Limit $0.01. No automatic retries.\n\nReview the audit and DRAFT file before configuring redirects. This does not check live pages. [View Actor and pricing](https://apify.com/picked_airbag/seo-redirect-recovery)"
+        "content": "## Plan a store migration by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 2 old rows · $0.00040. Limit $0.01. No automatic retries.\n\nReview the audit and DRAFT file before configuring redirects. This does not check live pages. [View Actor and pricing](https://apify.com/bringing-calm/seo-redirect-recovery)"
       }
     }
   ],
