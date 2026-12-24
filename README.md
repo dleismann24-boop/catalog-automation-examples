@@ -2,7 +2,9 @@
 
 Compare supplier price lists, catch a missing size before replacing inventory, or recover product paths during a store migration. Check which attributes should be present for each category. These free workflow templates use paid Apify Actors published by us as **bringing-calm**. You can inspect each sample locally before making a paid call.
 
-[Try the free price comparison demo](https://sku-check-merge.bountifulcreek64.chatgpt.site) · [View our Apify profile](https://apify.com/bringing-calm)
+**Free checks in your browser** · [Compare two price lists](https://sku-check-merge.bountifulcreek64.chatgpt.site/) · [Find a missing size](https://sku-check-merge.bountifulcreek64.chatgpt.site/missing-variants/) · [Check changed URLs](https://sku-check-merge.bountifulcreek64.chatgpt.site/sku-redirects/) · [Find blank titles](https://sku-check-merge.bountifulcreek64.chatgpt.site/product-data-quality/)
+
+Try up to 100 lines per list. These small checks stay in your browser. Each paid workflow below runs a more detailed check on Apify. [View our Apify profile](https://apify.com/bringing-calm)
 
 | Workflow to import | Expected result with sample data | Sample Actor cost |
 | --- | --- | --- |
@@ -28,8 +30,19 @@ Paste one [sample object](samples) into the JSON input of the corresponding Acto
 - [Merge Datasets & Flag Conflicting Product Records](https://apify.com/bringing-calm/autonomous-software-factory) costs $0.06 per 1,000 combined input rows. It compares every field. Project out changing timestamps first. Review CONFLICTS before a full replacement. [Open the price example](https://apify.com/bringing-calm/autonomous-software-factory/examples/compare-supplier-prices-by-sku-and-flag-conflicts).
 - [Catalog Import Guard](https://apify.com/bringing-calm/catalog-import-guard) costs $0.50 per 1,000 previous rows. Use an approved snapshot and set maxMissingPercent to zero for strict checks. [Try a missing category](https://apify.com/bringing-calm/catalog-import-guard/examples/detect-missing-categories-in-a-supplier-product-feed).
 - [SEO Redirect Recovery](https://apify.com/bringing-calm/seo-redirect-recovery) costs $0.20 per 1,000 old rows. Use exact SKU strings and relative paths. This example demonstrates semicolon CSV and two different header conventions. Review DRAFT and check live routes before deployment.
+- [Product Data Quality Auditor](https://apify.com/bringing-calm/product-data-quality-auditor) costs $0.50 per 1,000 input rows. Supply different rules per category. Review missing attributes separately from duplicate prices. [Open the five-row example](https://apify.com/bringing-calm/product-data-quality-auditor/examples/find-duplicate-skus-and-missing-product-attributes).
 
-- [Product Data Quality Auditor](https://apify.com/bringing-calm/product-data-quality-auditor) costs $0.50 per 1,000 input rows. Supply different rules per category. Review missing attributes separately from duplicate prices.
+## Can I redirect a product URL that another item now uses?
+
+Look up the old path in the new catalog before building a redirect. In our [three-product migration example](samples/occupied-product-url.json), SKU 001 moved to a new path, but SKU 004 now uses the original URL. A match on SKU alone would send visitors away from the new item.
+
+| Old SKU | Result | What to do |
+| --- | --- | --- |
+| 001 | SOURCE_REUSED | Keep /products/bag available for 004. Check links to the old item separately. |
+| 002 | CANDIDATE | Check that /products/linen is free and /products/linen-shirt is live. |
+| 003 | MISSING_SKU | Confirm whether the mug was discontinued or renumbered. |
+
+Replace the full JSON input in [SEO Redirect Recovery](https://apify.com/bringing-calm/seo-redirect-recovery) with the sample above. The three old rows cost $0.00060 before rounding. Only SKU 002 enters the DRAFT file. Check the live routes separately. A product export cannot show all pages and redirects.
 
 ## Check locally
 

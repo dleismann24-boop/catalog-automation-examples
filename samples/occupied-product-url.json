@@ -1,0 +1,12 @@
+{
+  "previous": [
+    { "sku": "001", "path": "/products/bag" },
+    { "sku": "002", "path": "/products/linen" },
+    { "sku": "003", "path": "/products/mug" }
+  ],
+  "current": [
+    { "sku": "001", "path": "/products/tote" },
+    { "sku": "002", "path": "/products/linen-shirt" },
+    { "sku": "004", "path": "/products/bag" }
+  ]
+}

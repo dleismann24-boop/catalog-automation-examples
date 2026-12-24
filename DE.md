@@ -1,6 +1,8 @@
 # Produktkataloge mit n8n und Apify prüfen
 
-Die [lokalen Beispiele](https://sku-check-merge.bountifulcreek64.chatgpt.site/) und die Vorlagen sind kostenlos. Wir betreiben die verlinkten, kostenpflichtigen Apify-Actors unter dem Namen **bringing-calm**. Die Vorlagen verändern keine Shopdaten.
+**Kostenlos im Browser prüfen** · [Lieferpreise](https://sku-check-merge.bountifulcreek64.chatgpt.site/de/) · [Fehlende Größen](https://sku-check-merge.bountifulcreek64.chatgpt.site/de/varianten-pruefen/) · [Geänderte URLs](https://sku-check-merge.bountifulcreek64.chatgpt.site/de/weiterleitungen/) · [Leere Produkttitel](https://sku-check-merge.bountifulcreek64.chatgpt.site/de/produktdaten/)
+
+Die Kurztests verarbeiten bis zu 100 Zeilen je Liste lokal im Browser. Die n8n-Vorlagen sind kostenlos. Bei einer Ausführung werden die Daten an Apify geschickt. Wir betreiben die verlinkten, kostenpflichtigen Apify-Actors unter dem Namen **bringing-calm**. Die Vorlagen verändern keine Shopdaten.
 
 | Problem | n8n-Vorlage | Apify-Kosten im Beispiel |
 | --- | --- | --- |
@@ -8,6 +10,13 @@ Die [lokalen Beispiele](https://sku-check-merge.bountifulcreek64.chatgpt.site/) 
 | Die Zeilenzahl stimmt, aber Größe M fehlt. | [Varianten prüfen](workflows/missing-variants.json) | 0,00150 USD |
 | Nach dem Relaunch fehlen die Weiterleitungen. | [URL-Wechsel prüfen](workflows/redirect-map.json) | 0,00040 USD |
 | Eine Flasche hat kein Volumen, eine Box kostet null Euro. | [Merkmale je Kategorie prüfen](workflows/product-audit.json) | 0,00150 USD |
+
+## Was sollte ich vor dem Import prüfen?
+
+- **Zwei Preise für dieselbe SKU.** Prüfe Währung, Gebinde und Preisstand. Für BAG-02 enthält CONFLICTS zwei Zeilen zu einem einzigen Artikel. Kläre zuerst, ob 18 oder 19 gilt.
+- **Gleich viele Zeilen, trotzdem fehlt eine Größe.** Vergleiche Artikelnummer und Größe gemeinsam. Im Beispiel ersetzt XL die Größe M. Lass den letzten freigegebenen Bestand aktiv, bis die Änderung geklärt ist.
+- **Der alte Link gehört jetzt einem anderen Produkt.** Im [Beispiel für belegte URLs](samples/occupied-product-url.json) nutzt Artikel 004 den alten Pfad von 001. Nur 002 kommt in den Entwurf. Für 003 fehlt ein Ziel. Ersetze zum Nachstellen die gesamte JSON-Eingabe von [SEO Redirect Recovery](https://apify.com/bringing-calm/seo-redirect-recovery) durch dieses Beispiel. Drei alte Zeilen kosten vor Rundung 0,00060 USD. Prüfe die Seiten im Shop anschließend separat.
+- **Ein Merkmal fehlt.** Im [Apify-Beispiel mit fünf Zeilen](https://apify.com/bringing-calm/product-data-quality-auditor/examples/find-duplicate-skus-and-missing-product-attributes) fehlt einem Hemd die Größe. Für einen Hut gibt es noch keine Prüfregel. Entscheide zuerst, welche Merkmale dort Pflicht sind. Der Beispiellauf kostet vor Rundung 0,00250 USD.
 
 ## Erste Ausführung
 
