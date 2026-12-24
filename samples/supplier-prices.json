@@ -1,0 +1,29 @@
+{
+  "keys": [
+    "sku"
+  ],
+  "left": [
+    {
+      "sku": "CAP-01",
+      "price": 12
+    },
+    {
+      "sku": "BAG-02",
+      "price": 18
+    }
+  ],
+  "right": [
+    {
+      "sku": "CAP-01",
+      "price": 12
+    },
+    {
+      "sku": "BAG-02",
+      "price": 19
+    },
+    {
+      "sku": "TEE-03",
+      "price": 7
+    }
+  ]
+}

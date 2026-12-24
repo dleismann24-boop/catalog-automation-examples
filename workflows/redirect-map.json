@@ -1,0 +1,172 @@
+{
+  "name": "Plan a store migration by SKU",
+  "nodes": [
+    {
+      "id": "4f1d7b8a-1e71-4707-8d87-aaad4832f8b2",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "87d1839f-0bc1-4a73-8458-01ccf1ede935",
+      "name": "Sample catalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        235,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\n  \"previousCsv\": \"Artikel;Pfad\\n001;/alt/rot\\n002;/alt/blau\",\n  \"previousSku\": \"Artikel\",\n  \"previousPath\": \"Pfad\",\n  \"currentCsv\": \"sku;path\\n001;/neu/rot\\n002;/neu/blau\",\n  \"separator\": \";\",\n  \"reserved\": [\n    \"/neu/blau\"\n  ]\n}}];"
+      }
+    },
+    {
+      "id": "e879761c-0f41-43c5-94be-6b60350527c8",
+      "name": "Run on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/picked_airbag~seo-redirect-recovery/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      }
+    },
+    {
+      "id": "a7230c67-db6e-4ccb-8a17-189d6fb7c3f0",
+      "name": "Require success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        705,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const r=$input.first().json.data;\nif(r?.status!=='SUCCEEDED'||![r.id,r.defaultKeyValueStoreId].every(x=>typeof x==='string'&&/^[A-Za-z0-9]{17}$/.test(x)))throw Error('No confirmed result. Inspect the current run in Apify Console before retrying.');\nreturn [{json:{runId:r.id,store:r.defaultKeyValueStoreId}}];"
+      }
+    },
+    {
+      "id": "39853a4d-ca28-4118-8a3a-0c7c64f69e5b",
+      "name": "Read OUTPUT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "url": "=https://api.apify.com/v2/key-value-stores/{{$json.store}}/records/OUTPUT"
+      }
+    },
+    {
+      "id": "0fabd6c6-a8d1-4be9-98ec-033b6cb23415",
+      "name": "Review decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1175,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const report=$input.first().json;\nif(!Number.isInteger(report.candidates)||!Number.isInteger(report.review))throw Error('Unexpected redirect report');\nconst route='REVIEW_DRAFT';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,next:\"Review the audit and DRAFT file before configuring redirects. This does not check live pages.\"}}];"
+      }
+    },
+    {
+      "id": "7a8cd11d-4ebc-46c3-9ff4-c79236a26b33",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        130,
+        -80
+      ],
+      "parameters": {
+        "width": 890,
+        "height": 210,
+        "content": "## Plan a store migration by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 2 old rows · $0.00040. Limit $0.01. No automatic retries.\n\nReview the audit and DRAFT file before configuring redirects. This does not check live pages. [View Actor and pricing](https://apify.com/picked_airbag/seo-redirect-recovery)"
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Sample catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample catalog": {
+      "main": [
+        [
+          {
+            "node": "Run on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run on Apify": {
+      "main": [
+        [
+          {
+            "node": "Require success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require success": {
+      "main": [
+        [
+          {
+            "node": "Read OUTPUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read OUTPUT": {
+      "main": [
+        [
+          {
+            "node": "Review decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

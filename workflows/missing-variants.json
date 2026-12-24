@@ -1,0 +1,172 @@
+{
+  "name": "Detect a missing size in a replacement feed",
+  "nodes": [
+    {
+      "id": "24f0b7d9-6fda-4d09-8a91-ebf08e104c3b",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5b719b2e-20a9-4d68-bd60-4ca27a37abc1",
+      "name": "Sample catalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        235,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\n  \"keys\": [\n    \"sku\",\n    \"size\"\n  ],\n  \"categoryField\": \"category\",\n  \"maxMissingPercent\": 0,\n  \"previous\": [\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"S\",\n      \"category\": \"shirts\"\n    },\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"M\",\n      \"category\": \"shirts\"\n    },\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"L\",\n      \"category\": \"shirts\"\n    }\n  ],\n  \"current\": [\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"S\",\n      \"category\": \"shirts\"\n    },\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"L\",\n      \"category\": \"shirts\"\n    },\n    {\n      \"sku\": \"TEE\",\n      \"size\": \"XL\",\n      \"category\": \"shirts\"\n    }\n  ]\n}}];"
+      }
+    },
+    {
+      "id": "db362459-79a3-49eb-a21c-c183dd08a25c",
+      "name": "Run on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/picked_airbag~catalog-import-guard/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      }
+    },
+    {
+      "id": "fb1979fb-8d1f-485b-a4ef-9dc41e4d6e62",
+      "name": "Require success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        705,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const r=$input.first().json.data;\nif(r?.status!=='SUCCEEDED'||![r.id,r.defaultKeyValueStoreId].every(x=>typeof x==='string'&&/^[A-Za-z0-9]{17}$/.test(x)))throw Error('No confirmed result. Inspect the current run in Apify Console before retrying.');\nreturn [{json:{runId:r.id,store:r.defaultKeyValueStoreId}}];"
+      }
+    },
+    {
+      "id": "b517443e-8971-48d8-82b6-300c4acbb289",
+      "name": "Read OUTPUT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "url": "=https://api.apify.com/v2/key-value-stores/{{$json.store}}/records/OUTPUT"
+      }
+    },
+    {
+      "id": "7985102f-1aaa-4162-8d88-4d2fe9b91a64",
+      "name": "Review decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1175,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const report=$input.first().json;\nif(typeof report.allowImport!=='boolean'||report.decision!==(report.allowImport?'PASS':'REVIEW'))throw Error('Unexpected guard report');\nconst route=report.allowImport?'CHECK_NEXT_STEP':'HOLD_FEED';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,next:\"Check MISSING and CATEGORIES in the key-value store. Keep the last good feed until verified.\"}}];"
+      }
+    },
+    {
+      "id": "a9aad04a-f1fe-4391-85da-ad22dec528d0",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        130,
+        -80
+      ],
+      "parameters": {
+        "width": 890,
+        "height": 210,
+        "content": "## Detect a missing size in a replacement feed\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 3 old rows · $0.00150. Limit $0.01. No automatic retries.\n\nCheck MISSING and CATEGORIES in the key-value store. Keep the last good feed until verified. [View Actor and pricing](https://apify.com/picked_airbag/catalog-import-guard)"
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Sample catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample catalog": {
+      "main": [
+        [
+          {
+            "node": "Run on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run on Apify": {
+      "main": [
+        [
+          {
+            "node": "Require success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require success": {
+      "main": [
+        [
+          {
+            "node": "Read OUTPUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read OUTPUT": {
+      "main": [
+        [
+          {
+            "node": "Review decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

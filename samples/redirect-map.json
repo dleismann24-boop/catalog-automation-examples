@@ -1,0 +1,10 @@
+{
+  "previousCsv": "Artikel;Pfad\n001;/alt/rot\n002;/alt/blau",
+  "previousSku": "Artikel",
+  "previousPath": "Pfad",
+  "currentCsv": "sku;path\n001;/neu/rot\n002;/neu/blau",
+  "separator": ";",
+  "reserved": [
+    "/neu/blau"
+  ]
+}

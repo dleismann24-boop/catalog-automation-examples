@@ -1,0 +1,42 @@
+{
+  "keys": [
+    "sku",
+    "size"
+  ],
+  "categoryField": "category",
+  "maxMissingPercent": 0,
+  "previous": [
+    {
+      "sku": "TEE",
+      "size": "S",
+      "category": "shirts"
+    },
+    {
+      "sku": "TEE",
+      "size": "M",
+      "category": "shirts"
+    },
+    {
+      "sku": "TEE",
+      "size": "L",
+      "category": "shirts"
+    }
+  ],
+  "current": [
+    {
+      "sku": "TEE",
+      "size": "S",
+      "category": "shirts"
+    },
+    {
+      "sku": "TEE",
+      "size": "L",
+      "category": "shirts"
+    },
+    {
+      "sku": "TEE",
+      "size": "XL",
+      "category": "shirts"
+    }
+  ]
+}

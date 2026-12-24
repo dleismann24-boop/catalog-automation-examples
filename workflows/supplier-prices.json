@@ -1,0 +1,172 @@
+{
+  "name": "Compare supplier prices by SKU",
+  "nodes": [
+    {
+      "id": "fa357264-ff9c-4f25-9eb5-2b6ab182bdb7",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b4202a48-4305-4746-98f4-0bc87a554d31",
+      "name": "Sample catalog",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        235,
+        200
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\n  \"keys\": [\n    \"sku\"\n  ],\n  \"left\": [\n    {\n      \"sku\": \"CAP-01\",\n      \"price\": 12\n    },\n    {\n      \"sku\": \"BAG-02\",\n      \"price\": 18\n    }\n  ],\n  \"right\": [\n    {\n      \"sku\": \"CAP-01\",\n      \"price\": 12\n    },\n    {\n      \"sku\": \"BAG-02\",\n      \"price\": 19\n    },\n    {\n      \"sku\": \"TEE-03\",\n      \"price\": 7\n    }\n  ]\n}}];"
+      }
+    },
+    {
+      "id": "6aae3373-709f-4375-9efe-c556d77f174f",
+      "name": "Run on Apify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        470,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/picked_airbag~autonomous-software-factory/runs?waitForFinish=60&maxTotalChargeUsd=0.01",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}"
+      }
+    },
+    {
+      "id": "f4d98ef3-f071-489e-9c2f-1b582a288b7b",
+      "name": "Require success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        705,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const r=$input.first().json.data;\nif(r?.status!=='SUCCEEDED'||![r.id,r.defaultKeyValueStoreId].every(x=>typeof x==='string'&&/^[A-Za-z0-9]{17}$/.test(x)))throw Error('No confirmed result. Inspect the current run in Apify Console before retrying.');\nreturn [{json:{runId:r.id,store:r.defaultKeyValueStoreId}}];"
+      }
+    },
+    {
+      "id": "366167b4-9018-4b97-8cdb-99375b183040",
+      "name": "Read OUTPUT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        200
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 85000
+        },
+        "url": "=https://api.apify.com/v2/key-value-stores/{{$json.store}}/records/OUTPUT"
+      }
+    },
+    {
+      "id": "97f4c940-f1d8-4425-9783-72c3cd03a63c",
+      "name": "Review decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1175,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const report=$input.first().json;\nif(!Number.isInteger(report.conflictKeys)||report.conflictKeys<0||!Number.isInteger(report.cleanKeys))throw Error('Unexpected merge report');\nconst route=report.conflictKeys===0?'CHECK_CLEAN_EXPORT':'REVIEW_CONFLICTS';\nreturn [{json:{route,report,run:'https://console.apify.com/actors/runs/'+$('Require success').first().json.runId,next:\"Use the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing.\"}}];"
+      }
+    },
+    {
+      "id": "c6718d1d-d455-423d-a286-06ead2f80203",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        130,
+        -80
+      ],
+      "parameters": {
+        "width": 890,
+        "height": 210,
+        "content": "## Compare supplier prices by SKU\nAttach your Apify Header Auth credential to both HTTP nodes before running. The manual trigger launches a paid run. Sample cost at launch pricing: 5 rows · $0.00030. Limit $0.01. No automatic retries.\n\nUse the default dataset for clean rows. Inspect CONFLICTS in the key-value store before importing. [View Actor and pricing](https://apify.com/picked_airbag/autonomous-software-factory)"
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Sample catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample catalog": {
+      "main": [
+        [
+          {
+            "node": "Run on Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run on Apify": {
+      "main": [
+        [
+          {
+            "node": "Require success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require success": {
+      "main": [
+        [
+          {
+            "node": "Read OUTPUT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read OUTPUT": {
+      "main": [
+        [
+          {
+            "node": "Review decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
